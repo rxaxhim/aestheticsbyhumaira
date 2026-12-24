@@ -94,6 +94,44 @@
     });
   }
 
+  /* ---------- Service pages: price + booking picker ---------- */
+  var picker = document.querySelector("form.sp-book");
+  if (picker) {
+    var tabs = picker.querySelectorAll(".sp-tabs button");
+    var groups = picker.querySelectorAll(".sp-group");
+    var pickEl = function (name) { return picker.querySelector("[data-pick='" + name + "']"); };
+    var updatePick = function () {
+      var a = picker.querySelector("input:checked");
+      if (!a) return;
+      pickEl("name").textContent = a.dataset.label;
+      pickEl("info").textContent = a.dataset.dur + (a.dataset.info ? ". " + a.dataset.info : " session");
+      pickEl("price").textContent = "$" + a.dataset.price;
+      pickEl("book").textContent = "Book " + a.dataset.label;
+      pickEl("book").href = a.dataset.href;
+      pickEl("wa").href = "https://wa.me/14167262840?text=" +
+        encodeURIComponent("Hi, I'd like to book: " + a.dataset.label + (picker.dataset.noun ? " (" + picker.dataset.noun + ")" : "") + ".");
+    };
+    var showGroup = function (i) {
+      groups.forEach(function (g, j) { g.hidden = j !== i; });
+      tabs.forEach(function (t, j) { t.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    };
+    picker.classList.add("sp-js");
+    if (tabs.length) {
+      picker.querySelector(".sp-tabs").hidden = false;
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () {
+          showGroup(i);
+          groups[i].querySelector("input").checked = true;
+          updatePick();
+        });
+      });
+      groups.forEach(function (g, i) { if (g.querySelector("input:checked")) showGroup(i); });
+    }
+    picker.addEventListener("change", updatePick);
+    picker.addEventListener("submit", function (e) { e.preventDefault(); });
+    updatePick();
+  }
+
   /* ---------- Reviews carousel ---------- */
   document.querySelectorAll(".reviews-carousel").forEach(function (carousel) {
     var track = carousel.querySelector(".reviews-carousel__track");
